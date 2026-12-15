@@ -1,8 +1,20 @@
 ﻿using System;
+using System.Globalization;
 
 class Program
 {
-    // Ввод матрицы построчно
+    static int ReadInt(string prompt)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            string? s = Console.ReadLine();
+            if (int.TryParse(s, out int v) && v > 0)
+                return v;
+            Console.WriteLine("Введите положительное целое число. Повторите.");
+        }
+    }
+
     static double[,] ReadMatrix(int n, int m)
     {
         var matrix = new double[n, m];
@@ -12,7 +24,6 @@ class Program
             {
                 Console.Write($"Строка {i + 1} ({m} чисел): ");
                 string input = Console.ReadLine() ?? "";
-
                 var parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
                 if (parts.Length != m)
@@ -21,30 +32,34 @@ class Program
                     continue;
                 }
 
-                try
+                bool ok = true;
+                for (int j = 0; j < m; j++)
                 {
-                    for (int j = 0; j < m; j++)
-                        matrix[i, j] = double.Parse(parts[j]);
-                    break; // строка введена корректно
+                    // поддерживаем и точку, и запятую как разделитель
+                    string normalized = parts[j].Replace(',', '.');
+                    if (!double.TryParse(normalized, NumberStyles.Float,
+                                          CultureInfo.InvariantCulture, out double val))
+                    {
+                        Console.WriteLine($"«{parts[j]}» — не число. Повторите строку.");
+                        ok = false;
+                        break;
+                    }
+                    matrix[i, j] = val;
                 }
-                catch (FormatException)
-                {
-                    Console.WriteLine("Есть нечисловое значение. Повторите ввод строки.");
-                }
+
+                if (ok) break;
             }
         }
         return matrix;
     }
 
-
-    // Вывод матрицы по столбцам
     static void PrintByColumns(double[,] matrix)
     {
         int n = matrix.GetLength(0);
         int m = matrix.GetLength(1);
-        for (int j = 0; j < m; j++)          // внешний цикл — по столбцам
+        for (int j = 0; j < m; j++)
         {
-            for (int i = 0; i < n; i++)      // внутренний — вниз по строке
+            for (int i = 0; i < n; i++)
                 Console.Write(matrix[i, j] + " ");
             Console.WriteLine();
         }
@@ -52,10 +67,8 @@ class Program
 
     static void Main()
     {
-        Console.Write("Введите n (строки): ");
-        int n = int.Parse(Console.ReadLine());
-        Console.Write("Введите m (столбцы): ");
-        int m = int.Parse(Console.ReadLine());
+        int n = ReadInt("Введите n (строки): ");
+        int m = ReadInt("Введите m (столбцы): ");
 
         double[,] matrix = ReadMatrix(n, m);
 
